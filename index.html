@@ -1450,47 +1450,26 @@
       return row;
     }
 
-    // --- PRACTICE TRAINER LOGIK (KEINE DOPPLUNGEN + STREAK ERHALT + IRREGULAR VERBS REINMISCHEN) ---
+    // --- PRACTICE TRAINER LOGIK (NUR VOKABELLISTE) ---
     function openPracticeModal() {
-      sessionAskedIds.clear(); // Reset Sitzungsspeicher beim Neuöffnen
-      
       const visibleRows = Array.from(document.querySelectorAll('#vocGrid .list-row')).filter(r => r.style.display !== 'none');
       const visibleIds = visibleRows.map(r => r.dataset.id);
       
-      // Basis-Vokabelpool aus sichtbarer Liste
+      // Standard-Vokabeln aus der aktuellen Ansicht
       practicePool = vocabs.filter(v => visibleIds.includes(String(v.id)));
-
-      // Wenn Worttyp "verb" gefiltert ist oder "Alle" aktiv ist: abgehakte Irregular Verbs als Übungsobjekte einmischen
-      if (selectedWordTypes.has('all') || selectedWordTypes.has('verb')) {
-        checkedIrrVerbs.forEach(inf => {
-          const foundIrr = irregularVerbsData.find(v => v.inf === inf);
-          if (foundIrr) {
-            const irrAsVoc = {
-              id: `irr_${foundIrr.inf}`,
-              word: `${foundIrr.inf} (${foundIrr.past}, ${foundIrr.part})`,
-              type: 'verb',
-              tag: 'activities',
-              translation: foundIrr.de,
-              example: `Forms: ${foundIrr.inf} - ${foundIrr.past} - ${foundIrr.part}`,
-              is_hidden: false
-            };
-            if (!practicePool.some(p => p.word.toLowerCase().startsWith(foundIrr.inf))) {
-              practicePool.push(irrAsVoc);
-            }
-          }
-        });
-      }
 
       if (practicePool.length === 0) {
         alert("Keine Vokabeln in der aktuellen Auswahl zum Üben vorhanden!");
         return;
       }
 
+      sessionAskedIds.clear(); // Reset Sitzungsspeicher bei Öffnen
       scoreCorrect = 0;
       scoreTotal = 0;
       streakCount = 0;
       updatePracticeScoreDOM();
 
+      document.getElementById('practiceNoticeBanner').style.display = 'none';
       nextPracticeVocab();
       document.getElementById('practiceModal').classList.add('active');
     }
@@ -1634,13 +1613,11 @@
           feedback.innerHTML = `✅ Richtig! Perfekt gewusst.`;
         }
       } else if (atLeastOneCorrect) {
-        // Mindestens 1 richtig -> STREAK BLEIBT ERHALTEN!
         streakCount++;
         scoreCorrect += 0.5;
         feedback.className = 'feedback-box feedback-partial';
         feedback.innerHTML = `⚠️ Teilweise richtig (${correctCount}/${targetSynonyms.length}) – 🔥 Streak bleibt erhalten!<br>Vollständige Lösung: ${fullListText}`;
       } else {
-        // Keins richtig -> Streak setzt zurück
         streakCount = 0;
         feedback.className = 'feedback-box feedback-wrong';
         feedback.innerHTML = `❌ Leider falsch!<br>Richtige Lösung: ${fullListText}`;
