@@ -220,6 +220,7 @@
       background: #fffbeb;
       border-color: #fde68a;
       color: #b45309;
+      font-weight: 700;
     }
 
     .practice-btn {
@@ -496,7 +497,7 @@
       border-radius: 20px;
       padding: 1.5rem;
       width: 100%;
-      max-width: 480px;
+      max-width: 520px;
       box-shadow: 0 25px 30px -5px rgba(0,0,0,0.2);
       display: flex;
       flex-direction: column;
@@ -602,10 +603,98 @@
       border: 1.5px solid #86efac;
     }
 
+    .feedback-partial {
+      background: #fffbeb;
+      color: #92400e;
+      border: 1.5px solid #fde68a;
+    }
+
     .feedback-wrong {
       background: #fef2f2;
       color: #991b1b;
       border: 1.5px solid #fca5a5;
+    }
+
+    /* Irregular Verbs List Styling */
+    .irr-section-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.45rem 0.75rem;
+      border-radius: 10px;
+      margin-top: 0.6rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .irr-section-title.learned {
+      background: #f0fdf4;
+      color: #166534;
+      border: 1.5px solid #bbf7d0;
+    }
+
+    .irr-section-title.other {
+      background: #f1f5f9;
+      color: #475569;
+      border: 1.5px solid #cbd5e1;
+    }
+
+    .irr-verb-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 0.9rem;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: var(--card-bg);
+      margin-bottom: 0.45rem;
+      transition: all 0.15s ease;
+    }
+
+    .irr-verb-row.is-checked {
+      background: #f0fdf4;
+      border-color: #86efac;
+    }
+
+    .irr-verb-checkbox {
+      width: 1.3rem;
+      height: 1.3rem;
+      accent-color: #166534;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .irr-verb-content {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      width: 100%;
+    }
+
+    .irr-verb-main {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .irr-verb-inf {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .irr-verb-forms {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .irr-verb-de {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #334155;
     }
   </style>
 </head>
@@ -864,6 +953,9 @@
       </div>
       
       <div style="display:flex; flex-direction:column; gap:1.1rem;">
+        <!-- Benachrichtigung bei Neustart einer Runde -->
+        <div id="practiceNoticeBanner" class="feedback-box" style="display:none; background:#eff6ff; color:#1e40af; border:1.5px solid #93c5fd;"></div>
+
         <div style="text-align:center; padding: 1.1rem; background: var(--bg-color); border-radius: 14px; border: 1.5px solid var(--border);">
           <span id="practicePromptLabel" style="font-size:0.8rem; color:var(--text-muted); font-weight:800; text-transform:uppercase; letter-spacing:0.04em;">Gesuchter Begriff</span>
           <div id="practicePrompt" style="font-size: 1.45rem; font-weight: 800; color: var(--text-main); margin-top: 0.35rem; line-height: 1.35; white-space: pre-wrap;">-</div>
@@ -891,18 +983,29 @@
     </div>
   </div>
 
-  <!-- MODAL: FEATURE PLACEHOLDER FOR IRREGULAR VERBS -->
-  <div class="modal-overlay" id="featureModal">
-    <div class="modal-card">
+  <!-- MODAL: IRREGULAR VERBS (FULL LIST & CHECKBOXES) -->
+  <div class="modal-overlay" id="irrVerbsModal">
+    <div class="modal-card" style="max-width:580px;">
       <div class="modal-header">
-        <h3 class="modal-title" id="featureModalTitle">Feature Preview</h3>
-        <button class="close-modal-btn" onclick="closeFeatureModal()">✕</button>
+        <h3 class="modal-title">⚡ Unregelmäßige Verben</h3>
+        <button class="close-modal-btn" onclick="closeIrregularVerbsModal()">✕</button>
       </div>
-      <div id="featureModalContent" style="font-size: 1.05rem; line-height: 1.5; color: var(--text-main);">
-        <!-- Dynamic Feature Text -->
+
+      <div style="display:flex; flex-direction:column; gap:0.75rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.9rem; color:var(--text-muted); font-weight:700;">
+          <span>Hake bereits gelernte Verben ab!</span>
+          <span style="color:#166534; font-size:0.95rem;">Gelernte: <strong id="irrLearnedCount">0</strong> / <span id="irrTotalCount">123</span></span>
+        </div>
+
+        <input type="text" id="searchIrrVerbs" class="search-bar" placeholder="Verben suchen (Infinitiv, Past, Participle, Deutsch)..." oninput="renderIrregularVerbs()">
+
+        <div id="irrVerbsListContainer" style="max-height: 55vh; overflow-y: auto; padding-right: 0.2rem; display:flex; flex-direction:column; gap:0.25rem;">
+          <!-- Dynamisch gerenderte Bereiche: Gelernte & Weitere -->
+        </div>
       </div>
-      <div class="modal-footer">
-        <button type="button" class="action-btn add-btn" onclick="closeFeatureModal()">Verstanden</button>
+
+      <div class="modal-footer" style="margin-top:0.5rem;">
+        <button type="button" class="action-btn add-btn" onclick="closeIrregularVerbsModal()">Fertig</button>
       </div>
     </div>
   </div>
@@ -950,7 +1053,21 @@
       general: '📂'
     };
 
-    // Fallback-Vokabeln (inkl. Multi-Synonym Beispiel "Autumn, Fall")
+    // Vollständiges Verzeichnis unregelmäßiger Verben
+    const irregularVerbsData = [{"inf": "arise", "past": "arose", "part": "arisen", "de": "sich erheben, entstehen"}, {"inf": "awake", "past": "awoke", "part": "awoken", "de": "erwachen, wecken"}, {"inf": "be", "past": "was / were", "part": "been", "de": "sein"}, {"inf": "bear", "past": "bore", "part": "born / borne", "de": "gebären / (er)tragen"}, {"inf": "beat", "past": "beat", "part": "beaten", "de": "schlagen"}, {"inf": "become", "past": "became", "part": "become", "de": "werden"}, {"inf": "begin", "past": "began", "part": "begun", "de": "beginnen"}, {"inf": "bend", "past": "bent", "part": "bent", "de": "biegen"}, {"inf": "bid", "past": "bade / bid", "part": "bidden / bid", "de": "bieten, reizen (Kartenspiel)"}, {"inf": "bind", "past": "bound", "part": "bound", "de": "binden"}, {"inf": "blow", "past": "blew", "part": "blown", "de": "blasen, wehen"}, {"inf": "break", "past": "broke", "part": "broken", "de": "(zer)brechen"}, {"inf": "bring", "past": "brought", "part": "brought", "de": "bringen"}, {"inf": "build", "past": "built", "part": "built", "de": "bauen"}, {"inf": "burn", "past": "burnt / burned", "part": "burnt / burned", "de": "(ver)brennen"}, {"inf": "burst", "past": "burst", "part": "burst", "de": "bersten, sprengen"}, {"inf": "buy", "past": "bought", "part": "bought", "de": "kaufen"}, {"inf": "cast", "past": "cast", "part": "cast", "de": "werfen, gießen (Metall)"}, {"inf": "catch", "past": "caught", "part": "caught", "de": "fangen"}, {"inf": "choose", "past": "chose", "part": "chosen", "de": "wählen"}, {"inf": "come", "past": "came", "part": "come", "de": "kommen"}, {"inf": "cost", "past": "cost", "part": "cost", "de": "kosten"}, {"inf": "creep", "past": "crept", "part": "crept", "de": "kriechen"}, {"inf": "cut", "past": "cut", "part": "cut", "de": "schneiden, verletzen"}, {"inf": "deal", "past": "dealt", "part": "dealt", "de": "austeilen, handeln"}, {"inf": "dig", "past": "dug", "part": "dug", "de": "graben"}, {"inf": "do", "past": "did", "part": "done", "de": "tun, machen"}, {"inf": "draw", "past": "drew", "part": "drawn", "de": "ziehen, zeichnen"}, {"inf": "drink", "past": "drank", "part": "drunk", "de": "trinken"}, {"inf": "drive", "past": "drove", "part": "driven", "de": "treiben, fahren (lenken)"}, {"inf": "eat", "past": "ate", "part": "eaten", "de": "essen"}, {"inf": "fall", "past": "fell", "part": "fallen", "de": "fallen"}, {"inf": "feed", "past": "fed", "part": "fed", "de": "füttern, sich ernähren"}, {"inf": "feel", "past": "felt", "part": "felt", "de": "fühlen"}, {"inf": "fight", "past": "fought", "part": "fought", "de": "kämpfen"}, {"inf": "find", "past": "found", "part": "found", "de": "finden"}, {"inf": "flee", "past": "fled", "part": "fled", "de": "fliehen"}, {"inf": "fling", "past": "flung", "part": "flung", "de": "schleudern, werfen"}, {"inf": "fly", "past": "flew", "part": "flown", "de": "fliegen"}, {"inf": "forbid", "past": "forbade", "part": "forbidden", "de": "verbieten"}, {"inf": "forget", "past": "forgot", "part": "forgotten", "de": "vergessen"}, {"inf": "freeze", "past": "froze", "part": "frozen", "de": "gefrieren, zufrieren"}, {"inf": "get", "past": "got", "part": "got (gotten)", "de": "bekommen, erlangen, werden"}, {"inf": "give", "past": "gave", "part": "given", "de": "geben"}, {"inf": "go", "past": "went", "part": "gone", "de": "gehen, reisen"}, {"inf": "grind", "past": "ground", "part": "ground", "de": "(zer)mahlen"}, {"inf": "grow", "past": "grew", "part": "grown", "de": "wachsen, werden"}, {"inf": "hang", "past": "hung", "part": "hung", "de": "hängen, aufhängen"}, {"inf": "hear", "past": "heard", "part": "heard", "de": "hören"}, {"inf": "hide", "past": "hid", "part": "hidden", "de": "verbergen, verstecken"}, {"inf": "hit", "past": "hit", "part": "hit", "de": "schlagen, treffen"}, {"inf": "hold", "past": "held", "part": "held", "de": "halten"}, {"inf": "hurt", "past": "hurt", "part": "hurt", "de": "verletzen"}, {"inf": "keep", "past": "kept", "part": "kept", "de": "halten, behalten"}, {"inf": "kneel", "past": "knelt", "part": "knelt", "de": "knien"}, {"inf": "know", "past": "knew", "part": "known", "de": "kennen, wissen"}, {"inf": "lay", "past": "laid", "part": "laid", "de": "legen"}, {"inf": "lead", "past": "led", "part": "led", "de": "leiten, führen"}, {"inf": "leave", "past": "left", "part": "left", "de": "ver- / zurücklassen, verlassen"}, {"inf": "lend", "past": "lent", "part": "lent", "de": "leihen"}, {"inf": "let", "past": "let", "part": "let", "de": "(zu)lassen, vermieten"}, {"inf": "lie", "past": "lay", "part": "lain", "de": "liegen"}, {"inf": "light", "past": "lit", "part": "lit", "de": "anzünden"}, {"inf": "lose", "past": "lost", "part": "lost", "de": "verlieren"}, {"inf": "make", "past": "made", "part": "made", "de": "machen"}, {"inf": "mean", "past": "meant", "part": "meant", "de": "meinen, bedeuten"}, {"inf": "meet", "past": "met", "part": "met", "de": "begegnen, treffen"}, {"inf": "pay", "past": "paid", "part": "paid", "de": "bezahlen"}, {"inf": "put", "past": "put", "part": "put", "de": "setzen, stellen, legen"}, {"inf": "read", "past": "read", "part": "read", "de": "lesen"}, {"inf": "ride", "past": "rode", "part": "ridden", "de": "reiten, fahren"}, {"inf": "ring", "past": "rang", "part": "rung", "de": "läuten, klingeln"}, {"inf": "rise", "past": "rose", "part": "risen", "de": "aufstehen, aufgehen (Sonne)"}, {"inf": "run", "past": "ran", "part": "run", "de": "laufen"}, {"inf": "saw", "past": "sawed", "part": "sawn / sawed", "de": "sägen"}, {"inf": "say", "past": "said", "part": "said", "de": "sagen"}, {"inf": "see", "past": "saw", "part": "seen", "de": "sehen"}, {"inf": "seek", "past": "sought", "part": "sought", "de": "suchen"}, {"inf": "sell", "past": "sold", "part": "sold", "de": "verkaufen"}, {"inf": "send", "past": "sent", "part": "sent", "de": "senden, schicken"}, {"inf": "set", "past": "set", "part": "set", "de": "setzen, untergehen (Sonne)"}, {"inf": "sew", "past": "sewed", "part": "sewn / sewed", "de": "nähen"}, {"inf": "shake", "past": "shook", "part": "shaken", "de": "schütteln, beben"}, {"inf": "shed", "past": "shed", "part": "shed", "de": "vergießen"}, {"inf": "shine", "past": "shone", "part": "shone", "de": "scheinen, leuchten"}, {"inf": "shoot", "past": "shot", "part": "shot", "de": "schießen"}, {"inf": "show", "past": "showed", "part": "shown", "de": "zeigen"}, {"inf": "shut", "past": "shut", "part": "shut", "de": "schließen"}, {"inf": "sing", "past": "sang", "part": "sung", "de": "singen"}, {"inf": "sink", "past": "sank", "part": "sunk", "de": "sinken"}, {"inf": "sit", "past": "sat", "part": "sat", "de": "sitzen"}, {"inf": "slay", "past": "slew", "part": "slain", "de": "erschlagen, töten"}, {"inf": "sleep", "past": "slept", "part": "slept", "de": "schlafen"}, {"inf": "slide", "past": "slid", "part": "slid", "de": "gleiten"}, {"inf": "sow", "past": "sowed", "part": "sown / sowed", "de": "säen"}, {"inf": "speak", "past": "spoke", "part": "spoken", "de": "sprechen"}, {"inf": "speed", "past": "sped", "part": "sped", "de": "eilen, beschleunigen"}, {"inf": "spend", "past": "spent", "part": "spent", "de": "ausgeben, verbringen"}, {"inf": "spin", "past": "spun / span", "part": "spun", "de": "spinnen"}, {"inf": "split", "past": "split", "part": "split", "de": "spalten"}, {"inf": "spread", "past": "spread", "part": "spread", "de": "ausbreiten, verbreiten"}, {"inf": "spring", "past": "sprang", "part": "sprung", "de": "springen"}, {"inf": "stand", "past": "stood", "part": "stood", "de": "stehen"}, {"inf": "steal", "past": "stole", "part": "stolen", "de": "stehlen"}, {"inf": "stick", "past": "stuck", "part": "stuck", "de": "stecken, kleben"}, {"inf": "sting", "past": "stung", "part": "stung", "de": "stechen"}, {"inf": "strike", "past": "struck", "part": "struck", "de": "schlagen, auffallen"}, {"inf": "sweep", "past": "swept", "part": "swept", "de": "fegen"}, {"inf": "swim", "past": "swam", "part": "swum", "de": "schwimmen"}, {"inf": "take", "past": "took", "part": "taken", "de": "nehmen"}, {"inf": "teach", "past": "taught", "part": "taught", "de": "lehren, unterrichten"}, {"inf": "tear", "past": "tore", "part": "torn", "de": "zerreißen"}, {"inf": "tell", "past": "told", "part": "told", "de": "sagen, erzählen"}, {"inf": "think", "past": "thought", "part": "thought", "de": "denken"}, {"inf": "throw", "past": "threw", "part": "thrown", "de": "werfen"}, {"inf": "tread", "past": "trod", "part": "trodden", "de": "treten"}, {"inf": "wake", "past": "woke", "part": "woken", "de": "wachen, wecken"}, {"inf": "wear", "past": "wore", "part": "worn", "de": "tragen (Kleidung)"}, {"inf": "weave", "past": "wove", "part": "woven", "de": "weben"}, {"inf": "weep", "past": "wept", "part": "wept", "de": "weinen"}, {"inf": "win", "past": "won", "part": "won", "de": "gewinnen"}, {"inf": "wind", "past": "wound", "part": "wound", "de": "(sich) winden"}, {"inf": "write", "past": "wrote", "part": "written", "de": "schreiben"}];
+
+    // Gelernte / Abgehakte Verben State
+    let checkedIrrVerbs = new Set();
+    try {
+      const saved = localStorage.getItem('checked_irr_verbs');
+      if (saved) {
+        JSON.parse(saved).forEach(inf => checkedIrrVerbs.add(inf));
+      }
+    } catch (e) {
+      console.warn("LocalStorage konnte nicht gelesen werden:", e);
+    }
+
+    // Fallback-Vokabeln
     const defaultVocabs = [
       { id: '1', word: 'Autumn, Fall', type: 'noun', tag: 'weather,landscape,time', translation: 'der Herbst', example: '"Leaves change color in autumn / fall."', is_hidden: false },
       { id: '2', word: 'Sentence', type: 'noun', tag: 'language,concept', translation: 'der Satz', example: '"Every sentence requires a subject and a verb."', is_hidden: false },
@@ -971,6 +1088,7 @@
 
     // Practice Mode State
     let practicePool = [];
+    let sessionAskedIds = new Set(); // Merkt sich bereits abgefragte Vokabeln der Sitzung
     let currentPracticeItem = null;
     let scoreCorrect = 0;
     let scoreTotal = 0;
@@ -996,14 +1114,12 @@
       }
     }
 
-    // Hilfsfunktion: Zerlegt Komma-, Slash- oder Zeilenumbruch-getrennte Strings in Arrays
     function parseCommaArray(val) {
       if (!val) return [];
       if (Array.isArray(val)) return val;
       return String(val).split(/[,/;\n]+/).map(s => s.trim()).filter(Boolean);
     }
 
-    // Hilfsfunktion: Zerlegt Synonyme sauber
     function parseSynonyms(str) {
       if (!str) return [];
       return String(str)
@@ -1012,14 +1128,12 @@
         .filter(Boolean);
     }
 
-    // Hilfsfunktion: Formatierte Anzeige für Multi-Synonyme (z. B. "autumn • fall")
     function formatSynonymsDisplay(str) {
       const synonyms = parseSynonyms(str);
       if (synonyms.length <= 1) return escapeHtml(str);
       return synonyms.map(s => escapeHtml(s)).join(' <span style="color:var(--text-muted); font-weight:400; opacity:0.7;">•</span> ');
     }
 
-    // Sprachen-Switching Toggle
     function toggleLanguage() {
       displayLang = (displayLang === 'en') ? 'de' : 'en';
       const btn = document.getElementById('toggleLangBtn');
@@ -1033,7 +1147,6 @@
       renderVocabs();
     }
 
-    // Vokabeln im DOM anzeigen
     function renderVocabs() {
       const container = document.getElementById('vocGrid');
       container.innerHTML = '';
@@ -1056,14 +1169,11 @@
 
         row.onclick = () => toggleRow(row);
 
-        // Icons für alle gewählten Tags generieren
         let iconsHtml = tags.map(t => tagIcons[t] || '📂').join('');
         if (isHidden) iconsHtml = '🔒 ' + iconsHtml;
 
-        // Type Badges HTML generieren
         const typeBadgesHtml = types.map(t => `<span class="type-badge ${t}">${t}</span>`).join('');
 
-        // Formatiertes Anzeigen von Synonymen (autumn • fall)
         const wordDisplay = formatSynonymsDisplay(item.word);
         const translationDisplay = formatSynonymsDisplay(cleanTranslation);
 
@@ -1103,7 +1213,6 @@
       return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
-    // Modal Öffnen
     function openVocModal(id = null) {
       const modal = document.getElementById('vocModal');
       const title = document.getElementById('modalVocTitle');
@@ -1143,7 +1252,6 @@
       document.getElementById('vocModal').classList.remove('active');
     }
 
-    // Vokabel Speichern
     async function saveVocabEntry(e) {
       e.preventDefault();
       const id = document.getElementById('vocId').value;
@@ -1186,7 +1294,6 @@
       }
     }
 
-    // Vokabel Löschen
     async function deleteVocab(id) {
       if (confirm('Möchtest Du diese Vokabel wirklich löschen?')) {
         if (!db) {
@@ -1208,7 +1315,6 @@
 
     function editVocab(id) { openVocModal(id); }
 
-    // Toggle Button für Versteckte Vokabeln (3-Stufen Switch)
     function toggleShowHidden() {
       const btn = document.getElementById('toggleHiddenBtn');
       if (hiddenMode === 'none') {
@@ -1227,26 +1333,153 @@
       filterVocab();
     }
 
-    // Modal für Irregular Verbs Vorschau
+    // --- IRREGULAR VERBS MODAL LOGIK ---
     function openIrregularVerbsModal() {
-      const modal = document.getElementById('featureModal');
-      document.getElementById('featureModalTitle').textContent = '⚡ Irregular Verbs Module';
-      document.getElementById('featureModalContent').innerHTML = `
-        <p><strong>Hier entsteht Deine Übersicht für unregelmäßige Verben!</strong></p>
-        <p style="margin-top:0.5rem;">Geplant sind Übersichtstabellen für Infixe, Vokalwechsel (<em>go - went - gone</em>) und schnelle Abfragetests.</p>
+      document.getElementById('searchIrrVerbs').value = '';
+      renderIrregularVerbs();
+      document.getElementById('irrVerbsModal').classList.add('active');
+    }
+
+    function closeIrregularVerbsModal() {
+      document.getElementById('irrVerbsModal').classList.remove('active');
+    }
+
+    function toggleIrrVerbChecked(inf) {
+      if (checkedIrrVerbs.has(inf)) {
+        checkedIrrVerbs.delete(inf);
+      } else {
+        checkedIrrVerbs.add(inf);
+      }
+
+      try {
+        localStorage.setItem('checked_irr_verbs', JSON.stringify(Array.from(checkedIrrVerbs)));
+      } catch (e) {
+        console.warn("LocalStorage konnte nicht aktualisiert werden:", e);
+      }
+
+      renderIrregularVerbs();
+    }
+
+    function renderIrregularVerbs() {
+      const searchTerm = document.getElementById('searchIrrVerbs').value.toLowerCase().trim();
+      const container = document.getElementById('irrVerbsListContainer');
+      container.innerHTML = '';
+
+      let learnedList = [];
+      let otherList = [];
+
+      irregularVerbsData.forEach(item => {
+        const matchSearch = !searchTerm || 
+          item.inf.toLowerCase().includes(searchTerm) ||
+          item.past.toLowerCase().includes(searchTerm) ||
+          item.part.toLowerCase().includes(searchTerm) ||
+          item.de.toLowerCase().includes(searchTerm);
+
+        if (matchSearch) {
+          if (checkedIrrVerbs.has(item.inf)) {
+            learnedList.push(item);
+          } else {
+            otherList.push(item);
+          }
+        }
+      });
+
+      // Gelernte Verben A-Z sortieren
+      learnedList.sort((a, b) => a.inf.localeCompare(b.inf));
+      otherList.sort((a, b) => a.inf.localeCompare(b.inf));
+
+      document.getElementById('irrLearnedCount').textContent = checkedIrrVerbs.size;
+      document.getElementById('irrTotalCount').textContent = irregularVerbsData.length;
+
+      // 1. Gelernte Verben Bereich
+      if (learnedList.length > 0) {
+        const titleL = document.createElement('div');
+        titleL.className = 'irr-section-title learned';
+        titleL.textContent = `✅ Gelernte Verben (${learnedList.length})`;
+        container.appendChild(titleL);
+
+        learnedList.forEach(item => {
+          container.appendChild(createIrrVerbRowDOM(item, true));
+        });
+      }
+
+      // 2. Weitere Verben Bereich
+      if (otherList.length > 0) {
+        const titleO = document.createElement('div');
+        titleO.className = 'irr-section-title other';
+        titleO.textContent = `📚 Offene Verben (${otherList.length})`;
+        container.appendChild(titleO);
+
+        otherList.forEach(item => {
+          container.appendChild(createIrrVerbRowDOM(item, false));
+        });
+      }
+
+      if (learnedList.length === 0 && otherList.length === 0) {
+        container.innerHTML = '<div style="text-align:center; padding:1.5rem; color:var(--text-muted); font-weight:600;">Keine passenden Verben gefunden.</div>';
+      }
+    }
+
+    function createIrrVerbRowDOM(item, isChecked) {
+      const row = document.createElement('div');
+      row.className = `irr-verb-row ${isChecked ? 'is-checked' : ''}`;
+
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.className = 'irr-verb-checkbox';
+      cb.checked = isChecked;
+      cb.onclick = (e) => {
+        e.stopPropagation();
+        toggleIrrVerbChecked(item.inf);
+      };
+
+      const content = document.createElement('div');
+      content.className = 'irr-verb-content';
+      content.innerHTML = `
+        <div class="irr-verb-main">
+          <span class="irr-verb-inf">${escapeHtml(item.inf)}</span>
+          <span class="irr-verb-forms">(${escapeHtml(item.past)}, ${escapeHtml(item.part)})</span>
+        </div>
+        <div class="irr-verb-de">${escapeHtml(item.de)}</div>
       `;
-      modal.classList.add('active');
+
+      row.appendChild(cb);
+      row.appendChild(content);
+      row.onclick = () => toggleIrrVerbChecked(item.inf);
+
+      return row;
     }
 
-    function closeFeatureModal() {
-      document.getElementById('featureModal').classList.remove('active');
-    }
-
-    // --- PRACTICE TRAINER LOGIK (MIT DYNAMISCHEN EINGABEZEILEN FÜR SYNONYME) ---
+    // --- PRACTICE TRAINER LOGIK (KEINE DOPPLUNGEN + STREAK ERHALT + IRREGULAR VERBS REINMISCHEN) ---
     function openPracticeModal() {
+      sessionAskedIds.clear(); // Reset Sitzungsspeicher beim Neuöffnen
+      
       const visibleRows = Array.from(document.querySelectorAll('#vocGrid .list-row')).filter(r => r.style.display !== 'none');
       const visibleIds = visibleRows.map(r => r.dataset.id);
+      
+      // Basis-Vokabelpool aus sichtbarer Liste
       practicePool = vocabs.filter(v => visibleIds.includes(String(v.id)));
+
+      // Wenn Worttyp "verb" gefiltert ist oder "Alle" aktiv ist: abgehakte Irregular Verbs als Übungsobjekte einmischen
+      if (selectedWordTypes.has('all') || selectedWordTypes.has('verb')) {
+        checkedIrrVerbs.forEach(inf => {
+          const foundIrr = irregularVerbsData.find(v => v.inf === inf);
+          if (foundIrr) {
+            const irrAsVoc = {
+              id: `irr_${foundIrr.inf}`,
+              word: `${foundIrr.inf} (${foundIrr.past}, ${foundIrr.part})`,
+              type: 'verb',
+              tag: 'activities',
+              translation: foundIrr.de,
+              example: `Forms: ${foundIrr.inf} - ${foundIrr.past} - ${foundIrr.part}`,
+              is_hidden: false
+            };
+            if (!practicePool.some(p => p.word.toLowerCase().startsWith(foundIrr.inf))) {
+              practicePool.push(irrAsVoc);
+            }
+          }
+        });
+      }
 
       if (practicePool.length === 0) {
         alert("Keine Vokabeln in der aktuellen Auswahl zum Üben vorhanden!");
@@ -1269,7 +1502,23 @@
     function nextPracticeVocab() {
       if (practicePool.length === 0) return;
 
-      currentPracticeItem = practicePool[Math.floor(Math.random() * practicePool.length)];
+      const noticeBanner = document.getElementById('practiceNoticeBanner');
+      noticeBanner.style.display = 'none';
+
+      // 1. Prüfen, ob alle Wörter dieser Sitzung bereits abgefragt wurden
+      const unaskedPool = practicePool.filter(item => !sessionAskedIds.has(String(item.id)));
+
+      if (unaskedPool.length === 0) {
+        // Alle Wörter wurden abgefragt -> Sitzungsspeicher zurücksetzen & Benachrichtigung zeigen
+        sessionAskedIds.clear();
+        noticeBanner.style.display = 'block';
+        noticeBanner.innerHTML = `ℹ️ Alle ${practicePool.length} Vokabeln dieser Auswahl wurden abgefragt!<br>Der Durchgang startet nun erneut.`;
+        currentPracticeItem = practicePool[Math.floor(Math.random() * practicePool.length)];
+      } else {
+        currentPracticeItem = unaskedPool[Math.floor(Math.random() * unaskedPool.length)];
+      }
+
+      sessionAskedIds.add(String(currentPracticeItem.id));
 
       let promptText = '';
       let targetSynonyms = [];
@@ -1292,7 +1541,6 @@
       const multiSynNotice = targetSynonyms.length > 1 ? ` &bull; <strong style="color:var(--accent-voc);">${targetSynonyms.length} Synonyme gesucht!</strong>` : '';
       document.getElementById('practiceMeta').innerHTML = `${iconsHtml} &bull; ${types.join(', ').toUpperCase()}${multiSynNotice}`;
 
-      // Dynamische Inputs im Container erzeugen
       const container = document.getElementById('practiceInputContainer');
       container.innerHTML = '';
 
@@ -1367,7 +1615,9 @@
         inputs[idx].disabled = true;
       });
 
-      const allCorrect = (results.every(r => r.isCorrect) && remainingTargets.length === 0);
+      const correctCount = results.filter(r => r.isCorrect).length;
+      const allCorrect = (correctCount === targetSynonyms.length);
+      const atLeastOneCorrect = (correctCount >= 1);
 
       const feedback = document.getElementById('practiceFeedback');
       feedback.style.display = 'block';
@@ -1383,14 +1633,17 @@
         } else {
           feedback.innerHTML = `✅ Richtig! Perfekt gewusst.`;
         }
+      } else if (atLeastOneCorrect) {
+        // Mindestens 1 richtig -> STREAK BLEIBT ERHALTEN!
+        streakCount++;
+        scoreCorrect += 0.5;
+        feedback.className = 'feedback-box feedback-partial';
+        feedback.innerHTML = `⚠️ Teilweise richtig (${correctCount}/${targetSynonyms.length}) – 🔥 Streak bleibt erhalten!<br>Vollständige Lösung: ${fullListText}`;
       } else {
+        // Keins richtig -> Streak setzt zurück
         streakCount = 0;
         feedback.className = 'feedback-box feedback-wrong';
-        if (results.some(r => r.isCorrect)) {
-          feedback.innerHTML = `⚠️ Teilweise richtig!<br>Vollständige Lösung: ${fullListText}`;
-        } else {
-          feedback.innerHTML = `❌ Leider falsch!<br>Richtige Lösung: ${fullListText}`;
-        }
+        feedback.innerHTML = `❌ Leider falsch!<br>Richtige Lösung: ${fullListText}`;
       }
 
       updatePracticeScoreDOM();
