@@ -727,7 +727,7 @@
         <h2 class="subpage-title">Vokabel-Archiv</h2>
         <div class="header-actions">
           <button class="action-btn lang-btn" id="toggleLangBtn" onclick="toggleLanguage()">🇬🇧 EN → DE</button>
-          <button class="action-btn practice-btn" onclick="openPracticeModal()">🎯 Practice</button>
+          <button class="action-btn practice-btn" onclick="openPracticeSelectModal()">🎯 Practice</button>
           <button class="action-btn irr-verbs-btn" onclick="openIrregularVerbsModal()">⚡ Irregular Verbs</button>
           <button class="action-btn toggle-hidden-btn" id="toggleHiddenBtn" onclick="toggleShowHidden()">👁️ Versteckte</button>
           <button class="action-btn add-btn" onclick="openVocModal()">+ Neu</button>
@@ -944,11 +944,37 @@
     </div>
   </div>
 
-  <!-- MODAL: PRACTICE TRAINER -->
+  <!-- MODAL: PRACTICE TRAINER AUSWAHL -->
+  <div class="modal-overlay" id="practiceSelectModal">
+    <div class="modal-card" style="max-width: 480px;">
+      <div class="modal-header">
+        <h3 class="modal-title">🎯 Vokabel-Trainer Auswahl</h3>
+        <button class="close-modal-btn" onclick="closePracticeSelectModal()">✕</button>
+      </div>
+      <div style="text-align: center; margin: 0.2rem 0 0.5rem 0;">
+        <p style="font-weight: 700; color: var(--text-main); font-size: 1.05rem;">Welche Vokabeln möchtest Du trainieren?</p>
+      </div>
+      <div class="main-nav-grid" style="grid-template-columns: 1fr 1fr; gap: 0.85rem;">
+        <button class="big-nav-btn voc-btn" style="padding: 1.4rem 0.75rem; min-height: 120px;" onclick="startVocPracticeFromSelect()">
+          <span class="btn-badge" style="font-size: 2.2rem;">VOC</span>
+          <span class="btn-subtitle" style="font-size: 0.92rem; font-weight: 700;">Listenvokabeln<br>trainieren</span>
+        </button>
+        <button class="big-nav-btn gra-btn" style="padding: 1.4rem 0.75rem; min-height: 120px; border-color: #fde68a;" onclick="startIrrPracticeFromSelect()">
+          <span class="btn-badge" style="font-size: 2.2rem; color: #b45309;">⚡</span>
+          <span class="btn-subtitle" style="font-size: 0.92rem; font-weight: 700;">Unregelmäßige<br>Verben</span>
+        </button>
+      </div>
+      <div class="modal-footer" style="margin-top: 0.5rem;">
+        <button type="button" class="back-btn" onclick="closePracticeSelectModal()">Schließen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PRACTICE TRAINER (LISTENVOKABELN) -->
   <div class="modal-overlay" id="practiceModal">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 class="modal-title">🎯 Vokabel-Trainer</h3>
+        <h3 class="modal-title">🎯 Listenvokabeln-Trainer</h3>
         <button class="close-modal-btn" onclick="closePracticeModal()">✕</button>
       </div>
       
@@ -975,9 +1001,58 @@
         </div>
 
         <div class="modal-footer" style="margin-top:0.2rem;">
-          <button type="button" class="back-btn" onclick="closePracticeModal()">Beenden</button>
+          <button type="button" class="back-btn" onclick="openPracticeSelectModal(); closePracticeModal();">Zurück</button>
           <button type="button" id="practiceCheckBtn" class="action-btn add-btn" onclick="checkPracticeAnswer()">Überprüfen</button>
           <button type="button" id="practiceNextBtn" class="action-btn add-btn" style="display:none; background:#166534; border-color:#166534;" onclick="nextPracticeVocab()">Nächste ➔</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PRACTICE TRAINER (UNREGELMÄSSIGE VERBEN - 3 FORMEN) -->
+  <div class="modal-overlay" id="irrPracticeModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">⚡ Unregelmäßige Verben Trainer</h3>
+        <button class="close-modal-btn" onclick="closeIrrPracticeModal()">✕</button>
+      </div>
+      
+      <div style="display:flex; flex-direction:column; gap:1.1rem;">
+        <!-- Benachrichtigung bei Neustart einer Runde -->
+        <div id="irrNoticeBanner" class="feedback-box" style="display:none; background:#eff6ff; color:#1e40af; border:1.5px solid #93c5fd;"></div>
+
+        <div style="text-align:center; padding: 1.1rem; background: var(--bg-color); border-radius: 14px; border: 1.5px solid var(--border);">
+          <span style="font-size:0.8rem; color:var(--text-muted); font-weight:800; text-transform:uppercase; letter-spacing:0.04em;">Deutsches Verb</span>
+          <div id="irrPracticePrompt" style="font-size: 1.45rem; font-weight: 800; color: var(--text-main); margin-top: 0.35rem; line-height: 1.35; white-space: pre-wrap;">-</div>
+          <div style="font-size: 0.88rem; color: var(--text-muted); margin-top: 0.4rem; font-weight:600;">Trage die 3 Formen ein (Infinitive, Simple Past, Past Participle)</div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:0.75rem;">
+          <div class="form-group">
+            <label for="irrInput_0" style="font-weight:700; font-size:0.92rem;">1. Infinitive (Grundform):</label>
+            <input type="text" id="irrInput_0" class="form-input irr-input-field" placeholder="z. B. go" autocomplete="off" onkeydown="handleIrrPracticeKey(event, 0)">
+          </div>
+          <div class="form-group">
+            <label for="irrInput_1" style="font-weight:700; font-size:0.92rem;">2. Simple Past (Vergangenheit):</label>
+            <input type="text" id="irrInput_1" class="form-input irr-input-field" placeholder="z. B. went" autocomplete="off" onkeydown="handleIrrPracticeKey(event, 1)">
+          </div>
+          <div class="form-group">
+            <label for="irrInput_2" style="font-weight:700; font-size:0.92rem;">3. Past Participle (Partizip II):</label>
+            <input type="text" id="irrInput_2" class="form-input irr-input-field" placeholder="z. B. gone" autocomplete="off" onkeydown="handleIrrPracticeKey(event, 2)">
+          </div>
+        </div>
+
+        <div id="irrFeedback" class="feedback-box" style="display:none;"></div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.92rem; font-weight:800; color:var(--text-muted); padding: 0 0.2rem;">
+          <span>Richtig: <span id="irrScoreCorrect" style="color:#166534;">0</span> / <span id="irrScoreTotal">0</span></span>
+          <span id="irrStreak">🔥 0 Streak</span>
+        </div>
+
+        <div class="modal-footer" style="margin-top:0.2rem;">
+          <button type="button" class="back-btn" onclick="openPracticeSelectModal(); closeIrrPracticeModal();">Zurück</button>
+          <button type="button" id="irrCheckBtn" class="action-btn add-btn" onclick="checkIrrPracticeAnswer()">Überprüfen</button>
+          <button type="button" id="irrNextBtn" class="action-btn add-btn" style="display:none; background:#166534; border-color:#166534;" onclick="nextIrrPracticeVocab()">Nächste ➔</button>
         </div>
       </div>
     </div>
@@ -1450,12 +1525,30 @@
       return row;
     }
 
-    // --- PRACTICE TRAINER LOGIK (NUR VOKABELLISTE) ---
+    // --- PRACTICE SELECTION MODAL LOGIK ---
+    function openPracticeSelectModal() {
+      document.getElementById('practiceSelectModal').classList.add('active');
+    }
+
+    function closePracticeSelectModal() {
+      document.getElementById('practiceSelectModal').classList.remove('active');
+    }
+
+    function startVocPracticeFromSelect() {
+      closePracticeSelectModal();
+      openPracticeModal();
+    }
+
+    function startIrrPracticeFromSelect() {
+      closePracticeSelectModal();
+      openIrrPracticeModal();
+    }
+
+    // --- PRACTICE TRAINER LOGIK (LISTENVOKABELN) ---
     function openPracticeModal() {
       const visibleRows = Array.from(document.querySelectorAll('#vocGrid .list-row')).filter(r => r.style.display !== 'none');
       const visibleIds = visibleRows.map(r => r.dataset.id);
       
-      // Standard-Vokabeln aus der aktuellen Ansicht
       practicePool = vocabs.filter(v => visibleIds.includes(String(v.id)));
 
       if (practicePool.length === 0) {
@@ -1463,7 +1556,7 @@
         return;
       }
 
-      sessionAskedIds.clear(); // Reset Sitzungsspeicher bei Öffnen
+      sessionAskedIds.clear();
       scoreCorrect = 0;
       scoreTotal = 0;
       streakCount = 0;
@@ -1484,11 +1577,9 @@
       const noticeBanner = document.getElementById('practiceNoticeBanner');
       noticeBanner.style.display = 'none';
 
-      // 1. Prüfen, ob alle Wörter dieser Sitzung bereits abgefragt wurden
       const unaskedPool = practicePool.filter(item => !sessionAskedIds.has(String(item.id)));
 
       if (unaskedPool.length === 0) {
-        // Alle Wörter wurden abgefragt -> Sitzungsspeicher zurücksetzen & Benachrichtigung zeigen
         sessionAskedIds.clear();
         noticeBanner.style.display = 'block';
         noticeBanner.innerHTML = `ℹ️ Alle ${practicePool.length} Vokabeln dieser Auswahl wurden abgefragt!<br>Der Durchgang startet nun erneut.`;
@@ -1656,6 +1747,177 @@
       document.getElementById('practiceScoreCorrect').textContent = scoreCorrect;
       document.getElementById('practiceScoreTotal').textContent = scoreTotal;
       document.getElementById('practiceStreak').textContent = `🔥 ${streakCount} Streak`;
+    }
+
+    // --- PRACTICE TRAINER LOGIK (UNREGELMÄSSIGE VERBEN - 3 FORMEN) ---
+    let irrPracticePool = [];
+    let irrSessionAskedInfs = new Set();
+    let currentIrrItem = null;
+    let irrScoreCorrect = 0;
+    let irrScoreTotal = 0;
+    let irrStreakCount = 0;
+
+    function openIrrPracticeModal() {
+      irrPracticePool = [...irregularVerbsData];
+      irrSessionAskedInfs.clear();
+      irrScoreCorrect = 0;
+      irrScoreTotal = 0;
+      irrStreakCount = 0;
+      updateIrrScoreDOM();
+
+      document.getElementById('irrNoticeBanner').style.display = 'none';
+      nextIrrPracticeVocab();
+      document.getElementById('irrPracticeModal').classList.add('active');
+    }
+
+    function closeIrrPracticeModal() {
+      document.getElementById('irrPracticeModal').classList.remove('active');
+    }
+
+    function nextIrrPracticeVocab() {
+      if (irrPracticePool.length === 0) return;
+
+      const noticeBanner = document.getElementById('irrNoticeBanner');
+      noticeBanner.style.display = 'none';
+
+      const unaskedPool = irrPracticePool.filter(item => !irrSessionAskedInfs.has(item.inf));
+
+      if (unaskedPool.length === 0) {
+        irrSessionAskedInfs.clear();
+        noticeBanner.style.display = 'block';
+        noticeBanner.innerHTML = `ℹ️ Alle ${irrPracticePool.length} unregelmäßigen Verben wurden abgefragt!<br>Der Durchgang startet nun erneut.`;
+        currentIrrItem = irrPracticePool[Math.floor(Math.random() * irrPracticePool.length)];
+      } else {
+        currentIrrItem = unaskedPool[Math.floor(Math.random() * unaskedPool.length)];
+      }
+
+      irrSessionAskedInfs.add(currentIrrItem.inf);
+
+      document.getElementById('irrPracticePrompt').textContent = currentIrrItem.de;
+
+      for (let i = 0; i < 3; i++) {
+        const inp = document.getElementById(`irrInput_${i}`);
+        inp.value = '';
+        inp.disabled = false;
+        inp.style.borderColor = 'var(--border)';
+        inp.style.background = '#fff';
+      }
+
+      setTimeout(() => {
+        const firstInput = document.getElementById('irrInput_0');
+        if (firstInput) firstInput.focus();
+      }, 50);
+
+      const feedback = document.getElementById('irrFeedback');
+      feedback.style.display = 'none';
+      feedback.className = 'feedback-box';
+
+      document.getElementById('irrCheckBtn').style.display = 'inline-flex';
+      document.getElementById('irrNextBtn').style.display = 'none';
+    }
+
+    function checkIrrFormMatch(userAns, targetStr) {
+      if (!userAns) return false;
+      const cleanAns = userAns.trim().toLowerCase();
+      if (!cleanAns) return false;
+
+      const parts = targetStr
+        .replace(/\\([^)]*\\)/g, match => ' ' + match.replace(/[()]/g, '') + ' ')
+        .split(/[/;,]+/)
+        .map(s => s.trim().toLowerCase())
+        .filter(Boolean);
+
+      const rawClean = targetStr.trim().toLowerCase();
+      if (cleanAns === rawClean) return true;
+
+      return parts.includes(cleanAns);
+    }
+
+    function checkIrrPracticeAnswer() {
+      if (!currentIrrItem) return;
+
+      const inputs = [
+        document.getElementById('irrInput_0'),
+        document.getElementById('irrInput_1'),
+        document.getElementById('irrInput_2')
+      ];
+
+      const userAnswers = inputs.map(inp => inp.value.trim().toLowerCase());
+
+      if (userAnswers.every(ans => !ans)) return;
+
+      irrScoreTotal++;
+
+      const targets = [currentIrrItem.inf, currentIrrItem.past, currentIrrItem.part];
+      let correctCount = 0;
+
+      inputs.forEach((inp, idx) => {
+        const userAns = userAnswers[idx];
+        const isMatch = checkIrrFormMatch(userAns, targets[idx]);
+
+        if (isMatch) {
+          correctCount++;
+          inp.style.borderColor = '#166534';
+          inp.style.background = '#f0fdf4';
+        } else {
+          inp.style.borderColor = '#ef4444';
+          inp.style.background = '#fef2f2';
+        }
+        inp.disabled = true;
+      });
+
+      const feedback = document.getElementById('irrFeedback');
+      feedback.style.display = 'block';
+
+      const solutionText = `<strong>${escapeHtml(currentIrrItem.inf)}</strong> &bull; <strong>${escapeHtml(currentIrrItem.past)}</strong> &bull; <strong>${escapeHtml(currentIrrItem.part)}</strong>`;
+
+      if (correctCount === 3) {
+        irrScoreCorrect++;
+        irrStreakCount++;
+        feedback.className = 'feedback-box feedback-correct';
+        feedback.innerHTML = `✅ Perfekt! Alle 3 Formen richtig gewusst!`;
+      } else if (correctCount >= 1) {
+        irrStreakCount++;
+        irrScoreCorrect += (correctCount / 3);
+        feedback.className = 'feedback-box feedback-partial';
+        feedback.innerHTML = `⚠️ Teilweise richtig (${correctCount}/3) – 🔥 Streak bleibt erhalten!<br>Richtige Formen: ${solutionText}`;
+      } else {
+        irrStreakCount = 0;
+        feedback.className = 'feedback-box feedback-wrong';
+        feedback.innerHTML = `❌ Leider falsch (0/3)!<br>Richtige Formen: ${solutionText}`;
+      }
+
+      updateIrrScoreDOM();
+
+      document.getElementById('irrCheckBtn').style.display = 'none';
+      const nextBtn = document.getElementById('irrNextBtn');
+      nextBtn.style.display = 'inline-flex';
+      nextBtn.focus();
+    }
+
+    function handleIrrPracticeKey(e, index) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const checkBtn = document.getElementById('irrCheckBtn');
+        const nextBtn = document.getElementById('irrNextBtn');
+
+        if (checkBtn.style.display !== 'none') {
+          if (index < 2) {
+            const nextInput = document.getElementById(`irrInput_${index + 1}`);
+            if (nextInput) nextInput.focus();
+          } else {
+            checkIrrPracticeAnswer();
+          }
+        } else if (nextBtn.style.display !== 'none') {
+          nextIrrPracticeVocab();
+        }
+      }
+    }
+
+    function updateIrrScoreDOM() {
+      document.getElementById('irrScoreCorrect').textContent = (irrScoreCorrect % 1 === 0 ? irrScoreCorrect : irrScoreCorrect.toFixed(1));
+      document.getElementById('irrScoreTotal').textContent = irrScoreTotal;
+      document.getElementById('irrStreak').textContent = `🔥 ${irrStreakCount} Streak`;
     }
 
     // Seitensteuerung
