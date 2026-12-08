@@ -1758,7 +1758,15 @@
     let irrStreakCount = 0;
 
     function openIrrPracticeModal() {
-      irrPracticePool = [...irregularVerbsData];
+      // NUR GEPRÜFTE / ABGEHAKTE VERBEN ABFRAGEN:
+      const checkedVerbs = irregularVerbsData.filter(item => checkedIrrVerbs.has(item.inf));
+
+      if (checkedVerbs.length === 0) {
+        alert("Du hast noch keine unregelmäßigen Verben als 'gelernt' abgehakt! Bitte hake zuerst im Menü '⚡ Irregular Verbs' die Verben ab, die Du trainieren möchtest.");
+        return;
+      }
+
+      irrPracticePool = checkedVerbs;
       irrSessionAskedInfs.clear();
       irrScoreCorrect = 0;
       irrScoreTotal = 0;
@@ -1785,7 +1793,7 @@
       if (unaskedPool.length === 0) {
         irrSessionAskedInfs.clear();
         noticeBanner.style.display = 'block';
-        noticeBanner.innerHTML = `ℹ️ Alle ${irrPracticePool.length} unregelmäßigen Verben wurden abgefragt!<br>Der Durchgang startet nun erneut.`;
+        noticeBanner.innerHTML = `ℹ️ Alle ${irrPracticePool.length} abgehakten unregelmäßigen Verben wurden abgefragt!<br>Der Durchgang startet nun erneut.`;
         currentIrrItem = irrPracticePool[Math.floor(Math.random() * irrPracticePool.length)];
       } else {
         currentIrrItem = unaskedPool[Math.floor(Math.random() * unaskedPool.length)];
